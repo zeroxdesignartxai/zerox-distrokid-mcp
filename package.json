@@ -1,0 +1,10 @@
+{
+  "name": "zerox-distrokid-mcp",
+  "version": "0.3.0",
+  "private": true,
+  "type": "module",
+  "engines": {"node": ">=20"},
+  "scripts": {"start": "node src/server.js", "test": "node --test"},
+  "description": "Authenticated metadata-only MCP preparation tools for user-approved DistroKid handoff",
+  "license": "UNLICENSED"
+}
