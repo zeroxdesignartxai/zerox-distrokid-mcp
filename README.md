@@ -1,4 +1,4 @@
-# ZeroX DistroKid MCP v0.3
+# ZeroX DistroKid MCP v0.4
 
 Authenticated, metadata-only MCP server for preparing a **manual DistroKid release handoff**.
 
@@ -7,6 +7,7 @@ Authenticated, metadata-only MCP server for preparing a **manual DistroKid relea
 - `get_release_capabilities`: accurate, read-only capability summary.
 - `validate_release_metadata`: checks user-supplied song and release metadata.
 - `prepare_manual_handoff`: prepares CSV and JSON details after a user's rights-review confirmation.
+- `prepare_suno_release_draft`: converts **caller-supplied Suno library metadata** (song IDs, titles, source URLs, durations) into draft release records, without Suno authentication, downloads, or direct provider calls.
 
 **It does not connect to DistroKid, publish music, spend credits, inspect audio or artwork, or verify legal ownership.** Release status remains draft until verified independently.
 
@@ -48,3 +49,20 @@ Example MCP tool discovery request:
 - Rights confirmation records the user's declaration; it does not establish lawful ownership.
 - No DistroKid integration is claimed or implied. Users manually check the current distributor rules before submitting.
 - This repository was created **public**. Change visibility to private in GitHub Settings if private source is required. Never commit secrets.
+
+## Suno-to-DistroKid metadata workflow
+
+1. Read your songs through the signed-in **Suno plugin in ChatGPT** (read-only).
+2. Choose the finished Suno song IDs and titles to prepare.
+3. Pass **only metadata** to `prepare_suno_release_draft`. Example:
+
+```json
+{"clips":[{"id":"a92a90e9-a94d-44c8-88a3-0d85663b309b","title":"The Choir Carrying On","status":"complete","song_url":"https://suno.com/song/a92a90e9-a94d-44c8-88a3-0d85663b309b"}],"artistName":"The Real Zero X"}
+```
+
+4. Review missing details: songwriter credits, explicit status, real masters, artwork, commercial usage rights and consent.
+5. After separately verifying required inputs, use `validate_release_metadata` and `prepare_manual_handoff`; enter details on DistroKid manually after approving distribution.
+
+**Important:** This is *not* direct Suno integration inside the server. It is a narrow transfer of selected metadata by the caller. No API token, private Suno account data, music bytes or release rights are collected or stored by this bridge. Do not infer rights from song ownership in a Suno library.
+
+GitHub Actions workflow `.github/workflows/verify.yml` runs `npm test` for push and pull requests if enabled by the repository owner.
