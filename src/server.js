@@ -1,8 +1,9 @@
+import { prepareSunoDraft, sunoInputSchema } from './suno-bridge.js';
 import http from 'node:http';
 import { timingSafeEqual } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
-const VERSION = '0.3.0';
+const VERSION = '0.4.0';
 const protocolVersion = '2025-11-25';
 const schema = {type:'object',additionalProperties:false,required:['title','primaryArtist','releaseType','tracks'],properties:{
  title:{type:'string'},primaryArtist:{type:'string'},releaseType:{enum:['single','ep','album']},
@@ -12,6 +13,7 @@ const schema = {type:'object',additionalProperties:false,required:['title','prim
 const tools=[
  {name:'get_release_capabilities',description:'Explain supported metadata-only features and explicitly unavailable DistroKid upload, account access, and publishing.',inputSchema:{type:'object',properties:{},additionalProperties:false}},
  {name:'validate_release_metadata',description:'Validate user-provided song metadata before manual distribution handoff. Does not inspect media or verify legal rights.',inputSchema:schema},
+ {name:'prepare_suno_release_draft',description:'Convert caller-supplied Suno library clip metadata into a draft release with missing requirements; no Suno API calls, downloads, DistroKid uploads, or publishing.',inputSchema:sunoInputSchema},
  {name:'prepare_manual_handoff',description:'Prepare reviewable JSON and CSV metadata for manual DistroKid entry; requires user-confirmed rights review; never publishes.',inputSchema:schema}
 ].map(t=>({...t,annotations:{readOnlyHint:true,destructiveHint:false,openWorldHint:false}}));
 const trim=x=>typeof x==='string'?x.trim():'';
@@ -48,6 +50,7 @@ export function prepareHandoff(r){
 }
 function invoke(name,args){
  if(name==='get_release_capabilities')return {name:'ZeroX DistroKid MCP',version:VERSION,metadataValidation:true,manualHandoff:true,distroKidConnected:false,canPublish:false,canSpendCredits:false,storesMusic:false};
+ if(name==='prepare_suno_release_draft')return prepareSunoDraft(args);
  if(name==='validate_release_metadata')return validateRelease(args);
  if(name==='prepare_manual_handoff')return prepareHandoff(args);
  return null;
